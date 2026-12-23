@@ -1,0 +1,20 @@
+@startuml activity-approval
+title Activity Diagram - Alur Rescheduling & Validasi
+
+|Dosen / Admin|
+start
+:Ajukan perubahan jadwal/ruang;
+|Sistem (ValidationEngine)|
+:Cek bentrok & kapasitas (ACID);
+if (Valid?) then (ya)
+  :Commit transaksi;
+  |Message Broker & Worker|
+  :Publish event & invalidasi Redis;
+  :Kirim push notification & tulis audit log;
+  |Dosen / Admin|
+  :Terima konfirmasi berhasil;
+else (tidak)
+  :Rollback & tampilkan alasan bentrok;
+endif
+stop
+@enduml
