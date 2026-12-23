@@ -1,6 +1,6 @@
 # Lampiran C — Pembagian Tugas dan Status Pekerjaan
-- **Tanggal pembaruan:** [dd/mm/yyyy]
-- **Verifikator:** [Nama / Stambuk Koordinator]
+- **Tanggal pembaruan:** [12/23/2026]
+- **Verifikator:** [Ashadul Muslihun / 13020240351]
 
 | ID | Item / Topik | PIC | Status | Bukti / Keluaran | Alasan / Tindak Lanjut |
 | :--- | :--- | :--- | :--- | :--- | :--- |
