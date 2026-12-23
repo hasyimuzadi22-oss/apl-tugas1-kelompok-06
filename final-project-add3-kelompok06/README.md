@@ -14,11 +14,11 @@ Repositori Final Project mata kuliah Arsitektur Perangkat Lunak untuk layanan **
 
 ## Struktur Repositori
 - `adr/` — Catatan keputusan arsitektur (`ADR-001`, `ADR-002`).
-- `diagrams/src/` — Sumber diagram PlantUML/Mermaid.
+- `diagrams/src/` — Sumber diagram PlantUML/Mermaid dan detail iterasi.
 - `diagrams/rendered/` — Hasil ekspor SVG/PNG tajam untuk laporan.
-- `evaluations/` — ATAM/SAAM, matriks trade-off, dan matriks pelacakan driver.
+- `evaluations/` — Evaluasi ATAM tereduksi, matriks trade-off, dan matriks pelacakan driver.
 - `evidence/` — Arsip UTS, ringkasan wawancara teranonim, tangkapan layar, sketsa iterasi.
-- `reports/` — Salinan PDF final dan rekap Lampiran C.
+- `reports/` — Laporan Markdown lengkap, alokasi cloud, rekap Lampiran C, dan arsip PDF final.
 
 ## Catatan Status Bukti
 Angka latensi, ketersediaan, dan keandalan pada dokumen ini berstatus **target/asumsi desain** berdasarkan UTS Kelompok 6 dan belum divalidasi dengan pengukuran beban aktual.
