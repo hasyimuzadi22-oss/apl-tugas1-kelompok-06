@@ -1,0 +1,27 @@
+@startuml use-case
+left to right direction
+title Use Case Diagram - Sub-Modul Jadwal Kuliah & Ruang
+
+actor "Mahasiswa" as Mhs
+actor "Dosen" as Dsn
+actor "Admin Akademik" as Adm
+actor "Pengelola Ruang/Fakultas" as Rng
+
+rectangle "SIAKAD UMI - Jadwal & Ruang" {
+  usecase "UC-01: Validasi & Publikasi Jadwal" as UC1
+  usecase "UC-02: Ajukan & Setujui Rescheduling" as UC2
+  usecase "UC-03: Akses Dasbor Jadwal Pribadi" as UC3
+  usecase "UC-04: Kelola Status Ruang Fisik" as UC4
+  usecase "UC-05: Notifikasi & Jejak Audit" as UC5
+}
+
+Adm -- UC1
+Adm -- UC2
+Dsn -- UC2
+Dsn -- UC3
+Mhs -- UC3
+Rng -- UC4
+UC1 ..> UC5 : <<include>>
+UC2 ..> UC5 : <<include>>
+UC4 ..> UC2 : <<extend>>
+@enduml
