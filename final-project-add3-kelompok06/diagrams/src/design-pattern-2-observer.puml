@@ -1,0 +1,15 @@
+@startuml design-pattern-2-observer
+title Pola Desain 2 - Observer / Pub-Sub Pattern
+
+interface ScheduleEventListener {
+  +onScheduleApproved(event : ScheduleApprovedEvent) : void
+}
+class CacheInvalidatorListener implements ScheduleEventListener
+class PushNotificationListener implements ScheduleEventListener
+class AuditLogListener implements ScheduleEventListener
+class EventBus {
+  -listeners : List<ScheduleEventListener>
+  +publish(event : ScheduleApprovedEvent) : void
+}
+EventBus o-- ScheduleEventListener
+@enduml
