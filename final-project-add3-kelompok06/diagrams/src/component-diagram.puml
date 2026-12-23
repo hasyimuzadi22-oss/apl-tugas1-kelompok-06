@@ -1,0 +1,36 @@
+@startuml component-diagram
+title Component Diagram - Sub-Modul Jadwal Kuliah & Ruang
+
+package "Presentation" {
+  [Web & Mobile Client] as UI
+}
+package "Edge & Core" {
+  [API Gateway (JWT/RBAC)] as GW
+  [ScheduleService] as SS
+  [ValidationEngine] as VE
+  [RoomService] as RS
+}
+package "Async & Data" {
+  [RabbitMQ Broker] as MQ
+  [CacheSyncWorker] as CW
+  [NotificationService] as NS
+  [AuditService] as AS
+  [MySQL Cluster] as DB
+  [Redis Cache] as RD
+}
+
+UI --> GW
+GW --> SS
+GW --> RS
+SS --> VE
+SS --> DB
+SS --> MQ
+RS --> DB
+RS --> MQ
+MQ --> CW
+MQ --> NS
+MQ --> AS
+CW --> RD
+CW --> DB
+AS --> DB
+@enduml
