@@ -1,0 +1,14 @@
+@startuml package-diagram
+title Package Diagram - Struktur Kode Sub-Modul Jadwal & Ruang
+
+package "siakad.schedule.api"
+package "siakad.schedule.application"
+package "siakad.schedule.validation"
+package "siakad.schedule.infrastructure.persistence"
+package "siakad.schedule.infrastructure.messaging"
+
+[siakad.schedule.api] ..> [siakad.schedule.application]
+[siakad.schedule.application] ..> [siakad.schedule.validation]
+[siakad.schedule.application] ..> [siakad.schedule.infrastructure.persistence]
+[siakad.schedule.application] ..> [siakad.schedule.infrastructure.messaging]
+@enduml
