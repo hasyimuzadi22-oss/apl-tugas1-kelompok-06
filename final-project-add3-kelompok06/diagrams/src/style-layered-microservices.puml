@@ -1,0 +1,31 @@
+@startuml style-layered-microservices
+title Gaya Arsitektur - Layered (N-Tier) dengan Microservices-Ready Modules
+
+package "Layer 1: Presentation" {
+  [Client Web/Mobile]
+}
+package "Layer 2: API Gateway" {
+  [Routing / Auth / RBAC]
+}
+package "Layer 3: Business Logic Modules" {
+  [Module Jadwal]
+  [Module Ruang]
+  [Module Validasi]
+  [Module Notifikasi]
+  [Module Audit]
+}
+package "Layer 4: Data & Caching" {
+  [MySQL ACID]
+  [Redis Cache]
+}
+
+[Client Web/Mobile] --> [Routing / Auth / RBAC]
+[Routing / Auth / RBAC] --> [Module Jadwal]
+[Routing / Auth / RBAC] --> [Module Ruang]
+[Module Jadwal] --> [Module Validasi]
+[Module Jadwal] --> [Module Notifikasi]
+[Module Jadwal] --> [Module Audit]
+[Module Jadwal] --> [MySQL ACID]
+[Module Ruang] --> [MySQL ACID]
+[Routing / Auth / RBAC] --> [Redis Cache]
+@enduml
