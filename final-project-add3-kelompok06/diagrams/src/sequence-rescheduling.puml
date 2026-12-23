@@ -1,0 +1,28 @@
+@startuml sequence-rescheduling
+title Sequence Diagram - Persetujuan Rescheduling & Validasi Bentrok
+
+actor Admin
+participant "API Gateway" as GW
+participant "ScheduleService" as SS
+participant "ValidationEngine" as VE
+database "MySQL (ACID)" as DB
+queue "RabbitMQ" as MQ
+participant "Sync & Cache Worker" as WK
+
+Admin -> GW : POST /schedules/{id}/approve (JWT/RBAC)
+GW -> SS : approveSchedule()
+SS -> DB : BEGIN TRANSACTION
+SS -> VE : validateConflictAndCapacity()
+VE -> DB : SELECT conflict/capacity (indexed)
+alt Bentrok / Overcapacity
+  VE --> SS : ConflictError
+  SS -> DB : ROLLBACK
+  SS --> GW : 409 Conflict
+else Valid
+  SS -> DB : UPDATE schedule & COMMIT
+  SS -> MQ : publish ScheduleApprovedEvent
+  MQ -> WK : consume event
+  WK -> WK : invalidate & refresh Redis read-model
+  SS --> GW : 200 OK
+end
+@enduml
