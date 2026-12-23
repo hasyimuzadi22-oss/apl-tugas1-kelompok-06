@@ -1,0 +1,11 @@
+@startuml state-machine-jadwal
+title State Machine Diagram - Siklus Hidup Status Jadwal
+
+[*] --> Draft
+Draft --> PendingValidation : submit()
+PendingValidation --> Rejected : conflictOrCapacityFail()
+PendingValidation --> Approved : validAndCommitted()
+Approved --> Synced : eventProcessed()
+Synced --> RescheduleRequested : requestChange()
+RescheduleRequested --> PendingValidation : reValidate()
+@enduml
