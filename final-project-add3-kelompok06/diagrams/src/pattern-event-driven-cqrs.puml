@@ -1,0 +1,30 @@
+@startuml pattern-event-driven-cqrs
+title Pola Arsitektur - Event-Driven Architecture (EDA) & Read-Model Caching (CQRS-lite)
+
+actor "User" as U
+rectangle "Command Path (Write)" {
+  [API Gateway] as GW
+  [ScheduleService] as SS
+  database "MySQL (Write DB)" as DB
+}
+queue "RabbitMQ (Event Bus)" as MQ
+rectangle "Query Path (Read)" {
+  database "Redis (Read-Model)" as RD
+}
+rectangle "Async Consumers" {
+  [CacheSyncWorker] as CW
+  [NotificationService] as NS
+  [AuditService] as AS
+}
+
+U --> GW : Write (POST/PUT)
+GW --> SS
+SS --> DB : Commit ACID
+SS --> MQ : ScheduleApprovedEvent
+MQ --> CW
+MQ --> NS
+MQ --> AS
+CW --> RD : Update Read-Model
+U --> GW : Read (GET Dashboard)
+GW --> RD : Fast Read
+@enduml
