@@ -1,0 +1,20 @@
+@startuml context-diagram
+left to right direction
+title Diagram Konteks - Sub-Modul Jadwal Kuliah & Ruang SIAKAD UMI
+
+actor "Mahasiswa" as Mhs
+actor "Dosen" as Dsn
+actor "Admin Akademik" as Adm
+actor "Pengelola Ruang/Fakultas" as Rng
+
+rectangle "SIAKAD UMI\nSub-Modul Jadwal Kuliah & Ruang" as Sys
+rectangle "SIAKAD Core /\nMaster Akademik" as Core
+rectangle "Firebase Cloud Messaging\n(FCM)" as FCM
+
+Mhs --> Sys : Lihat dasbor jadwal &\nterima notifikasi
+Dsn --> Sys : Ajukan rescheduling,\nlihat jadwal & notifikasi
+Adm --> Sys : Atur jadwal & setujui\nperubahan jadwal
+Rng --> Sys : Kelola status &\nkapasitas ruang fisik
+Sys --> Core : Sinkronisasi data\nakademik & mahasiswa
+Sys --> FCM : Kirim push notification
+@enduml
