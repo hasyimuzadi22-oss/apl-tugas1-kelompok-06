@@ -1,0 +1,17 @@
+@startuml design-pattern-1-strategy
+title Pola Desain 1 - Strategy Pattern (Aturan Validasi Bentrok)
+
+interface ConflictRuleStrategy {
+  +check(ctx : ValidationContext) : ValidationResult
+}
+class RoomConflictRule implements ConflictRuleStrategy
+class LecturerConflictRule implements ConflictRuleStrategy
+class CrossSemesterConflictRule implements ConflictRuleStrategy
+class LabTheoryConflictRule implements ConflictRuleStrategy
+class CapacityRule implements ConflictRuleStrategy
+class ValidationEngine {
+  -rules : List<ConflictRuleStrategy>
+  +runAll(ctx : ValidationContext) : List<ValidationResult>
+}
+ValidationEngine o-- ConflictRuleStrategy
+@enduml
