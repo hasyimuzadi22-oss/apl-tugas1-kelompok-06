@@ -1,0 +1,136 @@
+# FINAL PROJECT
+## DESKRIPSI ARSITEKTUR PERANGKAT LUNAK
+### Attribute-Driven Design (ADD) 3.0
+**Academic Management: Layanan Jadwal Kuliah dan Ruang (SIAKAD UMI)**
+
+- **Kelompok:** 6 | **Kelas:** [Isi Kelas]
+- **Anggota:** Fajar (13020240083), Hasyim Muzadi (13020240099), Ashadul Muslihun (13020240351), Dwi Andhika Putra (13020240119)
+- **Dosen Pengampu:** Mardiyyah Hasnawi, S.Kom., M.T.
+- **Institusi:** Program Studi Teknik Informatika, Fakultas Ilmu Komputer, Universitas Muslim Indonesia, Makassar, 2026
+- **Repository:** [Tautan GitHub Kelompok 6]
+- **Berkas LMS Kalam:** `FinalProject_[Bagian]_Kelompok06.txt`
+
+---
+
+## BAB I. PENDAHULUAN
+
+### 1.1 Latar Belakang dan Masalah Utama
+Layanan *Academic Management* (sub-modul Jadwal Kuliah dan Ruang) pada SIAKAD UMI mengelola jadwal mingguan, ruang kelas fisik, validasi jam mengajar dosen, pengajuan/persetujuan *rescheduling*, serta dasbor jadwal pribadi. Masalah utama adalah tingginya potensi bentrok jadwal dan ketidaksesuaian kapasitas ruang karena verifikasi belum terintegrasi secara otomatis dan sinkron.
+
+Bukti empiris dari UTS Kelompok 6:
+- Responden 1 (Mahasiswa): perubahan jadwal/ruang sering terlambat diketahui dan tanpa notifikasi sistem.
+- Responden 2 (Pengelola Ruang/Fakultas): verifikasi belum otomatis/sinkron; data fisik vs digital masih berbeda.
+- Responden 3 (Dosen): bentrok berulang, ketidaksesuaian kapasitas (mis. ±40 mahasiswa di ruang ±30 kapasitas), dan koordinasi manual.
+- Responden 4 (Admin Akademik): mahasiswa lintas semester, keterbatasan ruang, dan jadwal lab–teori memicu revisi berulang.
+- Observasi: tangkapan layar `siakad.umi.ac.id/simak/jadwalkuliah/JadwalMhs/` (Semester Ganjil).
+
+### 1.2 Tujuan Desain dan Jenis Proyek
+| Aspek | Isian |
+| :--- | :--- |
+| Tujuan desain | Merancang arsitektur sub-modul Jadwal Kuliah dan Ruang menggunakan ADD 3.0 dengan validasi bentrok sinkron, akses dasbor cepat, dan sinkronisasi teraudit |
+| Jenis proyek | Perancangan ulang (*redesign* / *brownfield enhancement*) |
+| Kedalaman desain | Modul, C&C, alokasi *cloud*/VPS kampus, 4+1 views UML 2.5.1, 3 pola desain, ATAM, dan ADR |
+| Kriteria keberhasilan | Target/asumsi: 100% penolakan bentrok, validasi ≤ 500 ms, dasbor < 1,5 dtk (≤ 3 klik), sinkronisasi < 5 dtk, availability 99,9% |
+
+### 1.3 Ruang Lingkup dan Stakeholder
+- **Termasuk:** penyusunan jadwal, validasi bentrok & kapasitas, *rescheduling*, dasbor pribadi, notifikasi, dan *audit log*.
+- **Tidak termasuk:** pembayaran SPP/UKT, KRS awal massal di luar alokasi jadwal, penilaian akhir, dan penggantian ERP kampus.
+
+| Stakeholder | Peran | Power | Interest | Concern Utama |
+| :--- | :--- | :--- | :--- | :--- |
+| Admin Akademik | Manajer Bisnis | Tinggi | Tinggi | Verifikasi *rescheduling*, bentrok lintas semester |
+| Pengelola Ruang / Fakultas | Manajer Bisnis | Tinggi | Tinggi | Sinkronisasi status fisik ruang vs digital |
+| Pimpinan Akademik & Auditor Mutu | Pengawas | Tinggi | Rendah/Sedang | Kepatuhan aturan, jejak audit, stabilitas |
+| Dosen | Pengguna Akhir | Rendah/Sedang | Tinggi | Kepastian jadwal, kapasitas, notifikasi tepat waktu |
+| Mahasiswa | Pengguna Akhir | Rendah/Sedang | Tinggi | Dasbor akurat di mobile/web, notifikasi instan |
+| Tim Operasional / Helpdesk | Pendukung Teknis | Rendah/Sedang | Rendah/Sedang | Pemantauan antrean, *cache*, dan insiden |
+
+---
+
+## BAB II. DRIVER ARSITEKTUR (LANGKAH 1 ADD)
+
+### 2.1 Kebutuhan Fungsional Utama
+| ID | Use Case | Deskripsi | Alasan Arsitektural |
+| :--- | :--- | :--- | :--- |
+| UC-01 | Validasi & Publikasi Jadwal | Menolak otomatis bentrok ruang/dosen/mahasiswa/lab-teori & *overcapacity* | *Validation engine* sinkron & transaksi ACID |
+| UC-02 | Ajukan & Setujui *Rescheduling* | Mengajukan dan menyetujui perubahan jam/ruang | *Locking* terukur, *cache invalidation*, *event* |
+| UC-03 | Akses Dasbor Jadwal Pribadi | Menampilkan jadwal di web/mobile | *Read-model caching* (Redis) |
+| UC-04 | Kelola Status Ruang Fisik | Memperbarui status/fasilitas ruang | Sinkronisasi data fisik–digital & re-validasi |
+| UC-05 | Notifikasi & Jejak Audit | Mengirim *push notification* & mencatat riwayat | *Message broker* asinkron |
+
+### 2.2 Skenario QA (ISO/IEC 25010)
+- **QA-01:** Sumber: Admin/Dosen | Stimulus: ajukan jadwal/*rescheduling* | Artefak: `ValidationEngine` & DB | Lingkungan: normal & awal semester | Respons: validasi sinkron & *rollback* | Ukuran: 100% bentrok ditolak, ≤ 500 ms (target/asumsi; belum diuji).
+- **QA-02:** Sumber: Mahasiswa/Dosen | Stimulus: buka jadwal/terima perubahan | Artefak: Frontend, API Gateway, Redis, FCM | Lingkungan: harian & puncak | Respons: tampil jadwal & *push notification* | Ukuran: < 1,5 dtk, ≤ 3 klik (target/asumsi; belum diuji).
+- **QA-03:** Sumber: Admin/Backend | Stimulus: setujui perubahan jadwal | Artefak: Event Publisher, RabbitMQ, Sync Worker, Audit Log | Lingkungan: aktif multi-pengguna | Respons: sinkronisasi & *audit log* asinkron | Ukuran: < 5 dtk, keandalan 99,99% (target/asumsi; belum diuji).
+- **QA-04:** Sumber: Pihak tidak berwenang | Stimulus: akses endpoint perubahan | Artefak: API Gateway (JWT/RBAC) & Audit Log | Lingkungan: jaringan kampus/eksternal | Respons: tolak & catat upaya | Ukuran: 0 perubahan tanpa otorisasi (target/asumsi).
+
+### 2.2 (Lanjutan) Utility Tree
+| Atribut | Penyempurnaan | ID QA | Penting / Sulit | Alasan |
+| :--- | :--- | :--- | :--- | :--- |
+| Functional Correctness & Time Behaviour | Validasi sinkron bentrok & kapasitas | QA-01 | (H, H) | Bentrok menghentikan KBM; kueri kompleks |
+| Operability & Responsiveness | Akses dasbor & notifikasi | QA-02 | (H, M) | Kebutuhan harian; *invalidation* presisi |
+| Fault Tolerance & Integrity | Sinkronisasi < 5 dtk & *audit log* | QA-03 | (H, M) | Mencegah *stale data*; *eventual consistency* |
+| Confidentiality & Accountability | RBAC & *audit trail* | QA-04 | (H, L) | Melindungi integritas data akademik |
+
+### 2.3 Kendala
+- **CON-01:** Kompatibilitas SIAKAD UMI eksisting (kebijakan kampus).
+- **CON-02:** Keterbatasan ruang kelas & lab fisik (infrastruktur fakultas).
+- **CON-03:** Kedisiplinan pembaruan data ruang fisik (operasional; butuh SOP).
+
+### 2.4 Concern
+- **CRN-01:** *Cache invalidation* & *stale data* Redis.
+- **CRN-02:** *Row/table lock contention* saat perubahan massal.
+- **CRN-03:** Pertumbuhan ukuran tabel *audit log*.
+
+### 2.5 Daftar Driver Terpilih
+| ID | Jenis | Ringkasan | Prioritas | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| QA-01 | QA | Deteksi bentrok sinkron & ACID (≤ 500 ms) | Utama (H,H) | Desain selesai |
+| QA-02 | QA | Dasbor < 1,5 dtk, ≤ 3 klik & FCM | Utama (H,M) | Desain selesai |
+| QA-03 | QA | Sinkronisasi < 5 dtk & audit asinkron | Utama (H,M) | Sebagian (butuh uji) |
+| QA-04 | QA | JWT + RBAC di API Gateway | Tinggi | Desain selesai |
+
+---
+
+## BAB III. ITERASI ADD 3.0
+
+### 3.1 Peta Iterasi
+| Iterasi | Tujuan | Driver | Elemen | Keluaran |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Struktur makro & batas sistem | CON-01, QA-04 | API Gateway, Core Service, MySQL | Konteks, *Layered/Microservices-ready* |
+| 2 | Akurasi validasi & atomisitas | QA-01, CON-02 | Validation Engine, DB Tx | Perbandingan *lock* vs *optimistic*, ADR-001 |
+| 3 | Performa dasbor & kesegaran data | QA-02, CRN-01 | Redis Cache, Read-Model | *Cache-aside* vs *join* DB, ADR-002 |
+| 4 | Sinkronisasi, notifikasi & audit | QA-03, CRN-03 | RabbitMQ, Worker, FCM | Alur *event-driven*, mitigasi *broker down* |
+
+### 3.2 Ringkasan Catatan Iterasi
+- **Iterasi 1:** Memilih *Layered* + *microservices-ready* + RBAC terpusat dibanding *monolith* murni.
+- **Iterasi 2:** Memilih validasi sinkron + transaksi ACID + indeks komposit (ADR-001) dibanding validasi tanpa *lock*.
+- **Iterasi 3:** Memilih Redis *read-model cache* + *invalidation* berbasis *event* (ADR-002) dibanding *join* RDBMS langsung.
+- **Iterasi 4:** Memilih RabbitMQ *event-driven* + *audit log* asinkron (ADR-001) dibanding *push* sinkron saat *commit*.
+
+---
+
+## BAB IV. DESAIN ARSITEKTUR DAN VIEWS
+- **4+1 Views:** Logical (Class), Development (Component & Package), Process (Sequence, Activity, State Machine), Physical (Deployment), +1 Scenario (Use Case).
+- **Gaya & Pola Arsitektur:** *Layered (N-Tier)* dengan *microservices-ready modules*, *Event-Driven Architecture (EDA)*, dan *read-model caching*.
+- **3 Pola Desain:** Strategy (aturan validasi), Observer/Pub-Sub (*event* sinkronisasi/notifikasi), Repository & Unit of Work (transaksi ACID).
+- **Cloud & Operasi:** *Hybrid/Campus Private Cloud* + Firebase FCM; TLS 1.3; *persistent queue* + *retry* + *dead-letter*; partisi/arsip *audit log*.
+
+---
+
+## BAB V. EVALUASI ARSITEKTUR
+- **ATAM Tereduksi:** Menilai *trade-off* QA-01 (*write latency* vs akurasi), QA-02 (RAM/*invalidation* vs latensi baca), dan QA-03 (*eventual consistency* vs *throughput*).
+- **ADR:** Lihat `adr/ADR-001-validation-engine-and-rabbitmq.md` dan `adr/ADR-002-redis-read-model-and-mysql-acid.md`.
+- **Pelacakan:** Lihat `evaluations/traceability-matrix.md`.
+
+---
+
+## BAB VI. PENUTUP
+Rancangan ADD 3.0 memetakan masalah UTS Kelompok 6 secara terstruktur, namun seluruh target numerik masih memerlukan pengujian beban, *cache invalidation*, dan *failover* aktual sebelum produksi.
+
+### Daftar Pustaka (IEEE)
+[1] L. Bass, P. Clements, and R. Kazman, *Software Architecture in Practice*, 4th ed. Boston, MA: Addison-Wesley, 2021.  
+[2] H. Cervantes and R. Kazman, *Designing Software Architectures*. Boston, MA: Addison-Wesley, 2016.  
+[3] N. Richards and M. Ford, *Fundamentals of Software Architecture*. Sebastopol, CA: O'Reilly Media, 2020.  
+[4] A. Fernandes, R. Santos, and M. Silva, "Performance evaluation of event-driven architecture versus API-driven architecture in microservices-based systems," *IEEE Access*, vol. 11, pp. 45210–45222, 2023.  
+[5] K. Sharma and R. Kumar, "Optimizing data access and fault tolerance in distributed cloud-native microservice architectures using in-memory caching," *IEEE Trans. Services Comput.*, vol. 17, no. 4, pp. 1820–1835, 2024.
