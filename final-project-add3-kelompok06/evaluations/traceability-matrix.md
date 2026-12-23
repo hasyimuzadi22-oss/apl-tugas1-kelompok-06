@@ -1,9 +1,8 @@
-# Matriks Evaluasi Trade-off Berbobot (Rujukan UTS Kelompok 6)
+# Matriks Pelacakan Driver Prioritas Tinggi
 
-| Solusi / Taktik | Terkait | Manfaat Utama | Dampak Trade-off / Risiko | Bobot | Skor (Asumsi UTS) |
+| ID Driver | Iterasi | ADR / Keputusan | Diagram Utama | Bukti / Status | Tindak Lanjut |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Synchronous Validation & Atomic Transaction | QA-01 | Menolak 100% bentrok & *overcapacity* sebelum *commit* | *Latency overhead* & *row/table lock contention* | 45% | 4.8 |
-| Read-Model Caching (Redis) & Push Notification | QA-02 | Akses dasbor cepat & notifikasi perubahan | *Cache invalidation* presisi & biaya FCM/broker | 30% | 4.6 |
-| Event-Driven Sync & Async Audit Logging | QA-03 | Konsistensi lintas modul & jejak audit utuh | *Eventual consistency* & pertumbuhan *storage* | 25% | 4.5 |
-
-- **Total Weighted Score (asumsi UTS):** 4,665 / 5,00 (bukan hasil pengukuran produksi).
+| QA-01 | Iterasi 2 | ADR-001 | Class, Component, Sequence | Desain selesai | Uji beban & *lock contention* |
+| QA-02 | Iterasi 3 | ADR-002 | Context, Deployment | Desain selesai | Uji *cache hit* & *invalidation* |
+| QA-03 | Iterasi 4 | ADR-001, ADR-002 | Activity, State Machine, Deployment | Sebagian | Uji *failover* RabbitMQ & retensi log |
+| QA-04 | Iterasi 1 | Kebijakan Gateway/RBAC | Component, Deployment | Desain selesai | Verifikasi peran endpoint |
