@@ -4,7 +4,7 @@ Repositori Final Project mata kuliah Arsitektur Perangkat Lunak untuk layanan **
 
 ## Identitas Tim
 - **Kelompok:** 6
-- **Kelas:** [Isi Kelas]
+- **Kelas:** C1
 - **Dosen Pengampu:** Mardiyyah Hasnawi, S.Kom., M.T.
 - **Anggota:**
   1. Fajar (13020240083)
