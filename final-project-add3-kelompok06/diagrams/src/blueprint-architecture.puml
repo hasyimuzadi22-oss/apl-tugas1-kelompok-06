@@ -1,0 +1,51 @@
+@startuml blueprint-architecture
+title Blueprint Arsitektur - SIAKAD UMI Jadwal & Ruang
+
+package "Presentation Layer" {
+  [Web Frontend]
+  [Mobile App]
+}
+
+package "Edge Layer" {
+  [API Gateway\nJWT & RBAC] as GW
+}
+
+package "Application / Service Layer" {
+  [ScheduleService] as SS
+  [ValidationEngine] as VE
+  [RoomService] as RS
+}
+
+package "Async Messaging & Workers" {
+  queue "RabbitMQ" as MQ
+  [CacheSyncWorker] as CW
+  [NotificationService] as NS
+  [AuditService] as AS
+}
+
+package "Data & Caching Layer" {
+  database "MySQL Cluster\n(ACID + Audit Log)" as DB
+  database "Redis Cluster\n(Read-Model Cache)" as RD
+}
+
+cloud "External" {
+  [Firebase FCM] as FCM
+}
+
+[Web Frontend] --> GW : HTTPS
+[Mobile App] --> GW : HTTPS
+GW --> SS
+GW --> RS
+GW --> RD : Read Dashboard
+SS --> VE
+SS --> DB : Write (ACID)
+RS --> DB : Write (ACID)
+SS --> MQ : Publish Event
+RS --> MQ : Publish Event
+MQ --> CW
+MQ --> NS
+MQ --> AS
+CW --> RD : Invalidate & Refresh
+NS --> FCM : HTTPS
+AS --> DB : Insert Audit Log
+@enduml
