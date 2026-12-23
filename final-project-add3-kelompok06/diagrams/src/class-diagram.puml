@@ -1,0 +1,58 @@
+@startuml class-diagram
+title Class Diagram Inti - Sub-Modul Jadwal Kuliah & Ruang
+
+class Pengguna {
+  #idPengguna : String
+  #nama : String
+  #email : String
+  +login() : Boolean
+  +logout() : Boolean
+}
+class Mahasiswa {
+  -nim : String
+  +lihatDasborJadwal() : List<Jadwal>
+}
+class Dosen {
+  -nidn : String
+  +ajukanRescheduling(jadwalId : String, slotBaru : SlotWaktu) : Boolean
+}
+class AdminAkademik {
+  -nip : String
+  +aturJadwal() : void
+  +setujuiRescheduling(requestId : String) : Boolean
+}
+class PengelolaRuangFakultas {
+  -idPengelola : String
+  +kelolaStatusRuang(ruangId : String, status : StatusRuang) : void
+}
+class Jadwal {
+  -idJadwal : String
+  -status : StatusJadwal
+  +ubahSlot(slotBaru : SlotWaktu) : void
+}
+class Ruang {
+  -idRuang : String
+  -kapasitas : Integer
+  -status : StatusRuang
+}
+class ValidationEngine {
+  +validateConflictAndCapacity(jadwal : Jadwal, ruang : Ruang) : HasilValidasi
+}
+class AuditLog {
+  -idLog : String
+  -aktorId : String
+  -aksi : String
+  -waktu : DateTime
+}
+
+Pengguna <|-- Mahasiswa
+Pengguna <|-- Dosen
+Pengguna <|-- AdminAkademik
+Pengguna <|-- PengelolaRuangFakultas
+AdminAkademik "1" --> "*" Jadwal : mengelola
+PengelolaRuangFakultas "1" --> "*" Ruang : memantau
+Jadwal "*" --> "1" Ruang : menempati
+ValidationEngine ..> Jadwal
+ValidationEngine ..> Ruang
+AuditLog "*" --> "1" Pengguna : mencatat
+@enduml
