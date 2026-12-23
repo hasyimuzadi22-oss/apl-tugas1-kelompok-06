@@ -1,0 +1,11 @@
+flowchart LR
+    Root["Utility Tree<br/>Sub-Modul Jadwal & Ruang SIAKAD UMI"]
+    Root --> Perf["Performance Efficiency<br/>& Functional Correctness"]
+    Root --> Use["Usability &<br/>Responsiveness"]
+    Root --> Rel["Reliability &<br/>Data Integrity"]
+    Root --> Sec["Security &<br/>Auditability"]
+
+    Perf --> QA1["QA-01: Validasi sinkron bentrok<br/>(ruang, dosen, mhs lintas smt, lab-teori, kapasitas)<br/>Target: 100% tolak, ≤ 500 ms<br/>Prioritas: (H, H)"]
+    Use --> QA2["QA-02: Dasbor jadwal pribadi<br/>& notifikasi instan<br/>Target: < 1,5 dtk, ≤ 3 klik<br/>Prioritas: (H, M)"]
+    Rel --> QA3["QA-03: Sinkronisasi lintas modul<br/>& audit log asinkron<br/>Target: < 5 dtk, 99,99%<br/>Prioritas: (H, M)"]
+    Sec --> QA4["QA-04: Kontrol akses RBAC<br/>& jejak audit<br/>Target: 0 akses ilegal<br/>Prioritas: (H, L)"]
