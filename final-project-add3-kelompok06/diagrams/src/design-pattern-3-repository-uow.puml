@@ -1,0 +1,22 @@
+@startuml design-pattern-3-repository-uow
+title Pola Desain 3 - Repository & Unit of Work Pattern
+
+interface ScheduleRepository {
+  +findById(id : String) : Jadwal
+  +save(jadwal : Jadwal) : void
+}
+interface UnitOfWork {
+  +begin() : void
+  +commit() : void
+  +rollback() : void
+}
+class MySqlScheduleRepository implements ScheduleRepository
+class MySqlUnitOfWork implements UnitOfWork
+class ApproveRescheduleUseCase {
+  -uow : UnitOfWork
+  -repo : ScheduleRepository
+  +execute(cmd : ApproveCommand) : void
+}
+ApproveRescheduleUseCase --> UnitOfWork
+ApproveRescheduleUseCase --> ScheduleRepository
+@enduml
